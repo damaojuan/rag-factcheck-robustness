@@ -76,5 +76,6 @@ hf_cache/
 !/benchmarks/filter_by_label.csv
 !/benchmarks/README.md
 /assets/*
+!/assets/README.md
 !/assets/noise_accuracy.png
 !/assets/threshold_dev.png
