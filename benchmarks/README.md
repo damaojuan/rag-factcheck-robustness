@@ -15,6 +15,14 @@
 | [paired_changes.csv](paired_changes.csv) | 报告中的同名文件 | 两个条件间改判、纠错、退步和净增答对数。两种错误标签之间的切换也算改判。 |
 | [filter_by_label.csv](filter_by_label.csv) | 按 `protocol_a/noise*_filtered.jsonl` 的标签汇总 | 每条记录按文献和句序取标准句与保留句的交集。`no_gold_remaining` 为交集为空，`empty_inputs` 为候选列表为空。 |
 
+## 复核首页的重排对比
+
+1. 在 [retrieval.csv](retrieval.csv) 中选 `split=test`、`group=all`。用 `recall@10` 乘以 `refs` 并四舍五入，`hybrid` 和 `rerank` 分别命中 121 和 164 个标注引用。
+2. 在 [verification.csv](verification.csv) 中选 `scope=all`。`B_hybrid` 和 `B_rerank` 的 `correct` 都是 131，分母是 229 条记录。
+3. 在 [paired_changes.csv](paired_changes.csv) 中选同一方向的 `B_hybrid → B_rerank` 和 `scope=all`。37 条预测改变，其中 17 条纠正、17 条由对变错，另外 3 条换成了另一个错误标签。
+
+因此两次都答对的有 131 − 17 = 114 条，两次都答错的有 229 − 131 − 17 = 81 条。汇总表可以核对这些总数，无法判断哪条新命中的句子改变了模型判断。
+
 ## 条件映射
 
 - `A0`、`A2`、`A5` 分别混入 0、2、5 条篇外句。`_filtered` 表示在混入后按 dev 阈值筛选。`A0` 同时作为 B 的纯标准证据对照。
