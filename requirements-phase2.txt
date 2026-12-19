@@ -1,0 +1,9 @@
+﻿-r requirements.txt
+torch==2.8.0+cu128
+transformers==4.55.4
+sentence-transformers==5.1.0
+sentencepiece==0.2.1
+openai==1.109.1
+python-dotenv==1.1.1
+scikit-learn==1.7.2
+matplotlib==3.10.6

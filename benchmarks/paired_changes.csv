@@ -1,0 +1,14 @@
+﻿start,end,scope,prediction_changes,corrected,regressed,net_correct
+A0,A2,all,36,10,26,-16
+A2,A5,all,19,7,12,-5
+A0,A5,all,39,9,30,-21
+A0_filtered,A5_filtered,all,39,8,30,-22
+A0,A0_filtered,all,8,1,7,-6
+A2,A2_filtered,all,8,2,6,-4
+A5,A5_filtered,all,13,3,10,-7
+B_hybrid,B_rerank,all,37,17,17,0
+B_hybrid,B_rerank,support_refute,27,14,10,4
+B_rerank,B_filtered,all,2,1,1,0
+B_rerank,B_filtered,support_refute,1,1,0,1
+B_hybrid,B_filtered,all,39,18,18,0
+B_hybrid,B_filtered,support_refute,28,15,10,5

@@ -1,0 +1,10 @@
+condition,label,records,gold_references,retained,removed,no_gold_remaining,empty_inputs
+A0_filtered,SUPPORT,77,125,112,13,3,3
+A0_filtered,REFUTE,76,123,106,17,5,5
+A0_filtered,NOTENOUGHINFO,76,76,62,14,14,14
+A2_filtered,SUPPORT,77,125,112,13,3,1
+A2_filtered,REFUTE,76,123,106,17,5,1
+A2_filtered,NOTENOUGHINFO,76,76,62,14,14,3
+A5_filtered,SUPPORT,77,125,112,13,3,0
+A5_filtered,REFUTE,76,123,106,17,5,0
+A5_filtered,NOTENOUGHINFO,76,76,62,14,14,2

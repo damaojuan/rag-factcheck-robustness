@@ -1,0 +1,27 @@
+{
+  "split": "dev",
+  "n": 207,
+  "top_k": 10,
+  "model": "bge-reranker-v2-m3",
+  "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+  "criterion": "max micro evidence F1, then recall, then lower threshold",
+  "best": {
+    "threshold": 0.89,
+    "kept": 334,
+    "matched": 44,
+    "empty": 116,
+    "precision": 0.1317365269461078,
+    "recall": 0.1685823754789272,
+    "f1": 0.14789915966386555
+  },
+  "minimum_relative_recall": 0.9,
+  "recommended": {
+    "threshold": 0.03,
+    "kept": 1890,
+    "matched": 131,
+    "empty": 0,
+    "precision": 0.06931216931216931,
+    "recall": 0.5019157088122606,
+    "f1": 0.12180381218038122
+  }
+}
