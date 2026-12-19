@@ -1,2 +1,4 @@
+# CPU baseline for src.retrieval.bm25_retriever. No model weights required.
+# The public table checks in tests/test_public.py use only the standard library.
 rank-bm25==0.2.2
 numpy==2.2.6
