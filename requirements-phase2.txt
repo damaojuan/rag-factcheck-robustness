@@ -1,4 +1,7 @@
-﻿-r requirements.txt
+﻿# Direct dependencies for retrieval, reranking and evaluation.
+# Install the CUDA wheel first using the PyTorch index in docs/reproduction.md.
+# For the pinned transitive dependencies, use requirements-phase2.lock instead.
+-r requirements.txt
 torch==2.8.0+cu128
 transformers==4.55.4
 sentence-transformers==5.1.0
