@@ -1,2 +1,4 @@
+# Keep text diffs stable across Windows and Linux checkouts.
 * text=auto eol=lf
+# Preserve the bytes of exported plots and skip line-based merges.
 *.png binary
