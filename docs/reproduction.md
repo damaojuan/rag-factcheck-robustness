@@ -140,6 +140,8 @@ $run = Read-Host '输入 llm 目录下的运行 ID'
 
 ## 项目结构
 
+[检索参数](../configs/README.md) · [逐条追踪证据](../src/README.md) · [离线测试](../tests/README.md) · [实验图表](../assets/README.md) · [核对首页数字](../benchmarks/README.md#复核首页的重排对比)
+
 ~~~text
 assets/                 实验曲线
 benchmarks/             可公开的实验汇总与字段说明
