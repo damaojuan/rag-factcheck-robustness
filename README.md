@@ -1,18 +1,35 @@
-# RAG 检索噪声与事实核验
+<h1 align="center">
+  <img src="docs/figures/mark.svg" width="36" height="36" alt="" />
+  RAG 事实核验
+</h1>
 
-**找回更多人工标注的证据，能让模型多答对多少题？** 在 Check-COVID 的 229 条测试记录上，BGE 重排让 Top-10 多命中 43 个标注句引用。DeepSeek 纠正了 17 条原先的错误，也新增了 17 条错误，全量准确率仍为 57.21%。
+<p align="center">
+  <strong>RAG Fact-Checking Robustness</strong><br>
+  找回更多证据，核验就更准吗？
+</p>
 
-本项目把新闻声明与科学摘要配对，跟踪证据从全库检索、重排、阈值过滤到模型判断的变化。两组实验分别测量**保留标准证据时，模型能承受多少干扰**，以及**让系统自己检索时，错误发生在哪个环节**。
+<p align="center">
+  <a href="#实验结果">实验结果</a> ·
+  <a href="#快速复现">快速复现</a> ·
+  <a href="benchmarks/README.md">数据表</a> ·
+  <a href="docs/reproduction.md">评测口径</a>
+</p>
 
-[实验数据表](benchmarks/README.md) · [复现与评测口径](docs/reproduction.md) · [典型案例](#典型案例) · [快速复现](#快速复现)
+<picture>
+  <source media="(max-width: 620px)" srcset="docs/figures/overview-mobile.svg">
+  <img width="100%" src="docs/figures/overview.svg" alt="Hybrid 经 BGE 重排后，Recall@10 从 37.35% 提高到 50.62%。229 条记录中，114 条都答对、81 条都答错，17 条由错变对、17 条由对变错。两组准确率均为 57.21%。">
+</picture>
 
-## 核心发现
+在 Check-COVID 的 **229 条测试记录**上，我们对比了同一批候选句经 BGE 重排前后的核验结果。DeepSeek 每次读取排名前 10 的句子，重排后在支持和反驳类上合计多答对 4 条，在证据不足类上少答对 4 条。[查看配对统计](benchmarks/paired_changes.csv)
 
-- **重排提高了召回，在可判定子集上也有收益。** 对同一个 Hybrid Top-50 候选池重排，全量 Recall@10 从 37.35% 提升至 50.62%。固定的 153 条 Support/Refute 记录上，两类 Macro-F1 从 83.02% 提升至 84.91%。全量三类 Macro-F1 则下降了 0.94 个百分点。
-- **证据不足（NEI）最容易被额外上下文改变。** 加入 5 条篇外高相似句后，76 条 NEI 中被判为支持或反驳的数量从 10 增至 25。NEI F1 下降 14.75 个百分点，超过另外两类。部分篇外句可能提供新信息，因此不能直接把这些变化都算作幻觉。
-- **标注冲突和证据误删会抵消收益。** Hybrid + BGE 的 98 条全量错误中，75 条（76.5%）预测恰好匹配同一声明的另一种人工标签。固定阈值 0.03 在纯标准证据上删掉了 123 个反驳类标注引用中的 17 个，5 条反驳记录因此失去全部证据。
+## 实验结果
 
-### 检索与重排
+- **重排提高了支持与反驳子集的得分。** 在固定的 153 条记录上，两类 Macro-F1 从 83.02% 升至 84.91%。全量三类 Macro-F1 从 55.99% 降至 55.05%。
+- **证据不足类对噪声最敏感。** 在 76 条此类记录中，加入 5 条篇外高相似句后，模型明确判为支持或反驳的记录从 10 条增至 25 条。
+- **固定阈值会误删反驳证据。** 用开发集选出的阈值 0.03 过滤标准句后，5 条反驳记录失去了全部证据。
+
+<details>
+<summary><strong>01　检索与重排</strong>　五种方案对比</summary>
 
 从 347 篇摘要的 3,459 句中检索。**Recall@10** 按 324 个标注句引用微平均，**Hit@10** 按 229 条声明记录计算至少命中一句的比例。每个引用按文献 ID 和句序精确匹配。
 
@@ -26,21 +43,31 @@
 
 Dense + BGE 在测试集的检索分数最高，在验证集的 Recall@10 为 50.57%，略低于 Hybrid + BGE 的 50.96%。端到端实验沿用 Hybrid 路线，未对纯 BM25、纯 Dense 或 Dense + BGE 单独调用大模型。[完整检索结果](benchmarks/retrieval.csv)
 
-### DeepSeek 核验
+</details>
 
-使用 `deepseek-flash`，关闭思考模式，温度为 0。以下为一次运行的配对结果，各组按相同的记录 ID 对齐。S/R 子集仅根据人工标签排除 76 条 NEI，保留 77 条 Support、76 条 Refute，不按检索成败筛题。子集上的 NEI 预测仍算错，Macro-F1 只平均 Support 和 Refute 两类。
+<details>
+<summary><strong>02　受控噪声</strong>　加 0、2、5 条干扰句</summary>
 
-**Protocol A · 受控噪声。** 每题保留标准证据，依次混入 0、2、5 条篇外高相似句。过滤时所有句子接受同一阈值判断，包括标准句。
+**Protocol A** 从每题的标准证据出发，逐步混入篇外高相似句。过滤时所有句子都要达到同一相关性阈值，包括标准句。
 
-| 每题加入的句数 | 平均噪声比例 | Accuracy | 过滤后 Accuracy | Macro-F1 | 过滤后 Macro-F1 |
+| 干扰句 | 平均噪声比例 | 准确率 | 过滤后准确率 | Macro-F1 | 过滤后 Macro-F1 |
 |---|---:|---:|---:|---:|---:|
 | Gold + 0 | 0.00% | 86.46% | 83.84% | 86.64% | 84.17% |
 | Gold + 2 | 60.70% | 79.48% | 77.73% | 79.22% | 77.61% |
 | Gold + 5 | 78.84% | 77.29% | 74.24% | 77.37% | 74.42% |
 
-![受控噪声实验中加入 0、2、5 条篇外句时的准确率和 Macro-F1 曲线，过滤后三档得分均降低](assets/noise_accuracy.png)
+![三档噪声下的准确率与 Macro-F1，过滤后各档得分均降低](assets/noise_accuracy.png)
 
-**Protocol B · 全库端到端核验。** 模型只看到声明与候选句文本。Gold 使用上表未过滤的纯标准证据作为对照。
+从 0 条增加到 5 条时，证据不足（NEI）的 F1 下降 14.75 个百分点，降幅最大。篇外句可能提供新信息，因此不能把所有改判都算作幻觉。
+
+阈值 0.03 仅在 207 条开发集记录上选取。它删掉了反驳类 123 个标注句引用中的 17 个。[阈值扫描](docs/reproduction.md#阈值选择) · [按类别查看误删](benchmarks/filter_by_label.csv)
+
+</details>
+
+<details>
+<summary><strong>03　全库核验</strong>　准确率相同，F1 呢？</summary>
+
+**Protocol B** 从全库检索，比较 Hybrid Top-50 中的前 10 句、同一候选池重排后的前 10 句，以及重排后经过过滤的剩余句子。`deepseek-flash` 只接收声明与候选句文本，关闭思考模式，温度为 0。Gold 使用 Protocol A 的纯标准证据作为对照。
 
 | 证据输入 | 全量 Accuracy | 全量三类 Macro-F1 | S/R Accuracy | S/R 两类 Macro-F1 |
 |---|---:|---:|---:|---:|
@@ -49,11 +76,20 @@ Dense + BGE 在测试集的检索分数最高，在验证集的 Recall@10 为 50
 | Hybrid + BGE | 57.21% | 55.05% | 74.51% | 84.91% |
 | Hybrid + BGE + Filter | 57.21% | 54.81% | **75.16%** | **85.37%** |
 
-为什么三组准确率相同？S/R 答对数依次为 110、114、115，NEI 答对数则为 21、17、16。每组总计都答对 131 条。过滤只改变了两条预测，恰好对应同一句话的两个不同标签。[核验指标](benchmarks/verification.csv) · [混淆矩阵](benchmarks/confusion.csv) · [逐组变化](benchmarks/paired_changes.csv)
+**全量**使用 229 条记录。**S/R 子集**按人工标签固定选取 77 条支持、76 条反驳，不按检索成败筛题。预测为 NEI 仍算错。两类与三类 Macro-F1 的平均范围不同，应在同一列内比较。
 
-## 典型案例
+三组检索输入的 S/R 答对数依次为 110、114、115，NEI 答对数为 21、17、16。每组共答对 131 条，但错误分布不同。仅重排就改变了 37 条预测，其中 3 条从一个错误标签变为另一个错误标签。
 
-下表概括数据集中的声明与模型输出。错误类型由[归因规则](docs/reproduction.md#错误归因)判定，便于复查，不代表已证明因果关系。S 表示支持，R 表示反驳，NEI 表示证据不足。
+[核验指标](benchmarks/verification.csv) · [混淆矩阵](benchmarks/confusion.csv) · [逐组变化](benchmarks/paired_changes.csv)
+
+</details>
+
+<details>
+<summary><strong>04　错误归因</strong>　98 条错误，5 个案例</summary>
+
+Hybrid + BGE 在全量测试集上答错 98 条。其中 **75 条（76.5%）**的预测恰好匹配同一声明在另一条记录中的人工标签。其余归为召回缺失 10 条、检索干扰 9 条、推理错误 4 条。
+
+[归因规则](docs/reproduction.md#错误归因)用于定位问题，无法证明某一句证据导致了改判。下表摘自不同实验条件，S 为支持，R 为反驳，NEI 为证据不足。
 
 | 类型 | 测试声明简述 | 证据与预测变化 |
 |---|---|---|
@@ -65,78 +101,28 @@ Dense + BGE 在测试集的检索分数最高，在验证集的 Recall@10 为 50
 
 [案例索引与原始 ID](docs/reproduction.md#案例索引) · [错误归因统计](benchmarks/attribution.csv) · [各类证据误删统计](benchmarks/filter_by_label.csv)
 
-## 项目结构
-
-~~~text
-assets/                 README 图表
-benchmarks/             可公开的实验汇总与字段说明
-configs/                BM25 参数与评测截点
-docs/                   复现步骤、阈值选择与归因规则
-src/
-  data/                 原始数据校验与标准化
-  retrieval/            BM25、Dense、RRF 与句级指标
-  rerank/               BGE 重排与 dev 阈值扫描
-  eval/                 噪声构造、模型调用与断点续跑
-  analysis/             评测、错误归因和可视化
-  phase2a.py            本地检索及重排入口
-tests/                  汇总校验、单元测试与离线集成测试
-~~~
+</details>
 
 ## 快速复现
 
-以下命令在仓库根目录的 PowerShell 中运行，使用 Python 3.12、Git 和 uv。只检查公开的汇总结果时，无需下载权重或配置密钥。
+用 Python 3.12 即可校验公开结果表和文档链接，无需安装依赖、下载模型或配置密钥。
 
-~~~powershell
-uv venv --python 3.12 .venv
-.venv\Scripts\python.exe -m unittest discover -s tests -p test_public.py -v
+~~~bash
+git clone https://github.com/damaojuan/rag-factcheck-robustness.git
+cd rag-factcheck-robustness
+python -m unittest discover -s tests -p test_public.py -v
 ~~~
 
-### 1. 拉取固定版本数据并运行 CPU 基线
+| 想做什么 | 从这里开始 |
+|---|---|
+| 查看代码与数据流 | [项目结构](docs/reproduction.md#项目结构) · [检索与核验](docs/reproduction.md#检索与核验) |
+| 本地复现 BM25、Dense、混合检索与重排 | [环境安装与运行命令](docs/reproduction.md#环境安装) · 无需付费 API |
+| 重跑 DeepSeek 双轨评测 | [服务配置与冒烟测试](docs/reproduction.md#模型评测) · [离线复算](docs/reproduction.md#运行与复算) |
 
-~~~powershell
-uv pip install --python .venv\Scripts\python.exe -r requirements.txt
-git clone https://github.com/posuer/Check-COVID.git data/raw/Check-COVID
-git -C data/raw/Check-COVID checkout --detach 3ae70f8cac4df13a3ce56878e20d8e76790e422d
-.venv\Scripts\python.exe -m src.data.inspect_data
-.venv\Scripts\python.exe -m src.data.prepare_data
-.venv\Scripts\python.exe -m src.retrieval.bm25_retriever
-~~~
+只有加上 `--live` 才会将声明与证据发送至配置的服务商，可能产生费用。公开结果来自一次配对实验，服务端模型更新后分数可能变化。
 
-### 2. 本地检索与重排，无需付费 API
+## 数据与致谢
 
-本地推理使用 NVIDIA GPU。首次运行需联网下载 PyTorch 和约 3.6 GB 的 BGE 权重。实测环境为 Windows x64、RTX 5090 Laptop、PyTorch 2.8.0 + CUDA 12.8。
+基于 Wang 等人的 [Check-COVID](https://github.com/posuer/Check-COVID) 开展独立实验。检索与重排使用智源的 [BGE-large-en-v1.5](https://huggingface.co/BAAI/bge-large-en-v1.5) 和 [BGE-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3)。
 
-~~~powershell
-uv pip install --python .venv\Scripts\python.exe "torch==2.8.0+cu128" --index https://download.pytorch.org/whl/cu128
-uv pip install --python .venv\Scripts\python.exe -r requirements-phase2.lock
-.venv\Scripts\python.exe -m src.retrieval.download_models
-.venv\Scripts\python.exe -m src.phase2a
-.venv\Scripts\python.exe -m unittest discover -s tests -v
-~~~
-
-本地结果写入 `results/phase2/`。全套测试需要前两步的本地输出，模型调用部分使用模拟客户端。
-
-### 3. 可选的真实 LLM 评测
-
-复制空模板，填写 `OPENAI_API_KEY`、`OPENAI_BASE_URL` 和 `MODEL_NAME`。参考实验使用 `https://api.deepseek.com` 和 `deepseek-flash`。不加 `--live` 只检查输入数量。
-
-~~~powershell
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-notepad .env
-.venv\Scripts\python.exe -m src.eval.llm_evaluator --protocol both
-~~~
-
-**以下两条命令会发送声明及证据到配置的服务商，并可能产生费用。** 建议先检查 5 条冒烟结果，再执行全量评测。同一配置复用相同输入的预测。
-
-~~~powershell
-.venv\Scripts\python.exe -m src.eval.llm_evaluator --smoke --thinking disabled --live
-.venv\Scripts\python.exe -m src.eval.llm_evaluator --protocol both --thinking disabled --live
-~~~
-
-参考运行共 2,061 条评测记录、1,198 种不同输入。模型服务更新后结果可能变化。原始数据、模型、逐条预测和密钥均保留在本地。[输出路径与离线复算](docs/reproduction.md#运行与复算)
-
-## 数据来源与致谢
-
-感谢 Gengyu Wang、Kate Harwood、Lawrence Chillrud、Amith Ananthram、Melanie Subbiah 和 Kathleen McKeown 公开 [Check-COVID 数据集](https://github.com/posuer/Check-COVID)。论文 [Check-COVID: Fact-Checking COVID-19 News Claims with Scientific Evidence](https://aclanthology.org/2023.findings-acl.888/) 发表于 Findings of ACL 2023，页码 14114–14127，DOI `10.18653/v1/2023.findings-acl.888`。
-
-检索与重排使用北京智源人工智能研究院公开的 [BGE-large-en-v1.5](https://huggingface.co/BAAI/bge-large-en-v1.5) 和 [BGE-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3)。本仓库报告独立复现实验，沿用原数据集的标注作为评测依据。
+> Gengyu Wang, Kate Harwood, Lawrence Chillrud, Amith Ananthram, Melanie Subbiah, Kathleen McKeown. [Check-COVID: Fact-Checking COVID-19 News Claims with Scientific Evidence](https://aclanthology.org/2023.findings-acl.888/). *Findings of ACL 2023*, 14114–14127. [DOI](https://doi.org/10.18653/v1/2023.findings-acl.888)

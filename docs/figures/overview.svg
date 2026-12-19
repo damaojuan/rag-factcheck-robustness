@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 442" width="1040" height="442" role="img" aria-labelledby="title desc">
+  <title id="title">Hybrid 检索与 BGE 重排对比</title>
+  <desc id="desc">Top-10 命中 324 个标注句引用中的 121 个和 164 个。229 条中 114 条都答对，81 条都答错，17 条由错变对，17 条由对变错。</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#102e40"/><stop offset=".52" stop-color="#0b2034"/><stop offset="1" stop-color="#161e38"/>
+    </linearGradient>
+    <linearGradient id="mint">
+      <stop stop-color="#36bcb2"/><stop offset="1" stop-color="#84f3d3"/>
+    </linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1" fill="#9ee9e1" opacity=".11"/>
+    </pattern>
+    <style>
+      text { font-family: Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: #f5faff; font-size: 21px }
+      .label { fill: #bfd2e3; font-size: 19px }
+      .number { font-size: 44px; font-weight: bold; letter-spacing: -1px }
+      .teal { fill: #79f0d1 }
+      .warm { fill: #ffbf83 }
+      .bold { font-weight: bold }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" rx="23" fill="url(#bg)"/>
+  <rect width="100%" height="100%" rx="23" fill="url(#dots)"/>
+  <path d="M512 40V402" stroke="#a4cbdd" stroke-opacity=".23"/>
+  <!-- Bar lengths use the full 0–100% range. -->
+  <g transform="translate(36 40)">
+    <path d="M3 25V15M11 25V4M19 25V10" stroke="#79f0d1" stroke-linecap="round" stroke-width="4"/>
+    <text x="34" y="22" class="bold">证据召回率</text>
+    <text x="440" y="22" text-anchor="end" class="label">Recall@10</text>
+    <text y="84" class="number">37.35%</text>
+    <path d="M177 68h43m-11-11 11 11-11 11" fill="none" stroke="#91afc9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="244" y="84" class="number teal">50.62%</text>
+    <text y="140">Hybrid</text>
+    <text x="440" y="140" text-anchor="end">121 / 324</text>
+    <rect y="157" width="440" height="16" rx="8" fill="#294258"/>
+    <rect y="157" width="164.32" height="16" rx="8" fill="#a4beda"/>
+    <text y="221">Hybrid + BGE</text>
+    <text x="440" y="221" text-anchor="end" class="teal bold">164 / 324</text>
+    <rect y="238" width="440" height="16" rx="8" fill="#294258"/>
+    <rect y="238" width="222.72" height="16" rx="8" fill="url(#mint)"/>
+    <rect y="299" width="440" height="60" rx="13" fill="#123d49"/>
+    <text x="220" y="337" text-anchor="middle" class="teal bold">Top-10 多命中 43 个标注句引用</text>
+  </g>
+  <!-- The four bands are 0.64 units per test record. -->
+  <g transform="translate(556 40)">
+    <g fill="none" stroke="#79f0d1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="14" r="10.5"/><path d="m7 14 3.5 3.5L17 11"/>
+    </g>
+    <text x="36" y="22" class="bold">核验准确率</text>
+    <text x="440" y="22" text-anchor="end" class="label">DeepSeek</text>
+    <text y="84" class="number">57.21%</text>
+    <text x="440" y="80" class="label" text-anchor="end">两组均答对 131 / 229 条</text>
+    <text y="125" class="label">重排前</text>
+    <text x="440" y="125" text-anchor="end" class="label">重排后</text>
+    <g transform="translate(0 138)">
+      <path fill="#235059" d="M5 0H435V72.96H5Z"/>
+      <path fill="#333f5d" d="M5 133H435V184.84H5Z"/>
+      <path d="M5 78.4 C188 78.4 252 127.56 435 127.56" stroke="#ffb678" stroke-width="10.88" fill="none"/>
+      <path d="M5 127.56 C188 127.56 252 78.4 435 78.4" stroke="#61e4c3" stroke-width="10.88" fill="none"/>
+      <path d="M5 0V83.84M435 0V83.84" stroke="#65dfc4" stroke-width="10"/>
+      <path d="M5 122.12V184.84M435 122.12V184.84" stroke="#9aaccf" stroke-width="10"/>
+      <g text-anchor="middle" class="bold">
+        <text x="220" y="45">114 条始终答对</text>
+        <text x="220" y="167">81 条两次都答错</text>
+      </g>
+    </g>
+    <text x="4" y="360" class="bold teal">↗  17 条由错变对</text>
+    <text x="436" y="360" text-anchor="end" class="bold warm">↘  17 条由对变错</text>
+  </g>
+</svg>
