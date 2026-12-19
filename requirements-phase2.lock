@@ -1,3 +1,6 @@
+# Reference environment: Windows x64, Python 3.12, PyTorch 2.8.0+cu128.
+# Includes the CPU baseline and transitive dependencies. See docs/reproduction.md
+# for the CUDA wheel index to use before installing this file with -r.
 annotated-types==0.8.0
 anyio==4.16.0
 certifi==2026.11.20
